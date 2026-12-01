@@ -1,0 +1,262 @@
+/* Palco com perspectiva 3D */
+.phone-stage {
+    width: 240px;
+    height: 360px;
+    perspective: 1100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+  }
+  
+  .phone-stage:active {
+    cursor: grabbing;
+  }
+  
+  /* Corpo principal do iPhone em 3D */
+  .phone-device {
+    width: 176px;
+    height: 348px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(4deg) rotateY(-22deg) scale(1);
+    transition: transform 0.12s ease-out;
+  }
+  
+  .phone-device.smooth-reset {
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  
+  /* Faces Frontal e Traseira */
+  .phone-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 34px;
+    backface-visibility: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+  }
+  
+  /* FRENTE */
+  .phone-front {
+    background: #121214;
+    border: 3px solid var(--frame-color);
+    transform: translateZ(7px);
+    padding: 6px;
+  }
+  
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 27px;
+    background: linear-gradient(155deg, #1e293b 0%, #3b5e82 52%, #0f172a 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #ffffff;
+    transition: background 0.4s ease;
+  }
+  
+  .phone-screen.wallpaper-sunset {
+    background: linear-gradient(155deg, #7c2d12 0%, #d96b27 50%, #1c1917 100%);
+  }
+  
+  .phone-screen.wallpaper-emerald {
+    background: linear-gradient(155deg, #064e3b 0%, #10b981 55%, #022c22 100%);
+  }
+  
+  /* Dynamic Island */
+  .dynamic-island {
+    width: 54px;
+    height: 15px;
+    background: #000000;
+    border-radius: 999px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 5px;
+  }
+  
+  .camera-lens {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #38bdf8 10%, #1e3a8a 60%, #000 100%);
+  }
+  
+  /* Conteúdo da Tela */
+  .screen-content {
+    flex: 1;
+    width: 100%;
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  
+  .screen-time {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-top: 4px;
+  }
+  
+  .screen-date {
+    font-size: 9px;
+    opacity: 0.85;
+    margin-top: 4px;
+  }
+  
+  .screen-widget {
+    margin-top: auto;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    padding: 10px 8px;
+  }
+  
+  .widget-badge {
+    display: inline-block;
+    font-size: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  
+  .widget-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  
+  .widget-sub {
+    font-size: 9px;
+    opacity: 0.8;
+  }
+  
+  .screen-action-btn {
+    margin-top: 10px;
+    font-size: 9px;
+    font-weight: 600;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  
+  .screen-action-btn:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+  
+  .home-indicator {
+    width: 62px;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  
+  /* TRASEIRA */
+  .phone-back {
+    background: var(--body-color);
+    border: 3px solid var(--frame-color);
+    transform: rotateY(180deg) translateZ(7px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .camera-bump {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+    background: rgba(0, 0, 0, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  }
+  
+  .lens {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #334155 0%, #09090b 65%);
+    border: 2.5px solid #d4d4d8;
+    box-shadow: inset 0 0 4px #38bdf8;
+  }
+  
+  .lens-1 { top: 7px; left: 7px; }
+  .lens-2 { bottom: 7px; left: 7px; }
+  .lens-3 { top: 21px; right: 7px; }
+  
+  .flash-led {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fef08a;
+  }
+  
+  .lidar-sensor {
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #18181b;
+  }
+  
+  .apple-back-logo {
+    font-size: 32px;
+    color: rgba(255, 255, 255, 0.35);
+    user-select: none;
+  }
+  
+  /* LATERAIS 3D */
+  .phone-side {
+    position: absolute;
+    top: 28px;
+    bottom: 28px;
+    width: 14px;
+    background: var(--frame-color);
+  }
+  
+  .phone-right {
+    right: -7px;
+    transform: rotateY(90deg);
+  }
+  
+  .phone-left {
+    left: -7px;
+    transform: rotateY(-90deg);
+  }
+  
+  .side-btn {
+    position: absolute;
+    left: 4px;
+    width: 5px;
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 3px;
+  }
+  
+  .power-btn { top: 68px; height: 42px; }
+  .action-btn { top: 36px; height: 14px; }
+  .vol-up { top: 64px; height: 26px; }
+  .vol-down { top: 98px; height: 26px; }

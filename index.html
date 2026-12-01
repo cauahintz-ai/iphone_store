@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPhone Store — Seu iPhone novo começa com seu antigo</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            appleGray: '#F5F5F7',
+            steelBlue: {
+              DEFAULT: '#4B749F',
+              hover: '#3B5E82',
+              light: '#EDF3F8',
+            },
+            confirmGreen: {
+              DEFAULT: '#2E7D32',
+              light: '#E8F5E9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos complementares para transições suaves, range slider e barra de rolagem */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      overflow-x: hidden;
+    }
+
+    .spa-view {
+      display: none;
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .spa-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Estilização customizada do slider híbrido */
+    input[type="range"].hybrid-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #D1D5DB;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].hybrid-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #4B749F;
+      cursor: pointer;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Oculta scrollbar horizontal na barra de acesso rápido */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-steelBlue selection:text-white">
+
+  <!-- Notificação Toast Flutuante (Substitui alert()) -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-6 opacity-0 pointer-events-none transition-all duration-300 bg-[#1D1D1F] text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-medium max-w-sm">
+    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toastMessage">Ação realizada com sucesso!</span>
+  </div>
+
+  <!-- Barra Superior de Avisos -->
+  <div class="bg-[#1D1D1F] text-white text-xs py-2 px-4 text-center">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <span>Frete Grátis para todo o Brasil</span>
+      <span class="opacity-40 hidden sm:inline">|</span>
+      <span>Até 12x sem juros ou <strong class="text-emerald-400">10% OFF no PIX</strong></span>
+      <span class="opacity-40 hidden sm:inline">|</span>
+      <span>Avaliação imediata do seu iPhone usado</span>
+    </div>
+  </div>
+
+  <!-- Cabeçalho Principal Fixo -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-gray-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Marca -->
+      <a href="#" onclick="navigateTo('home'); return false;" class="flex items-center gap-2.5 text-[#1D1D1F] hover:opacity-80 transition shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-[#1D1D1F] text-white flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.15 1.85-1.02 2.96 1.07.08 2.17-.53 2.84-1.34z"/>
+          </svg>
+        </div>
+        <span class="text-lg font-bold tracking-tight">iPhone <span class="font-normal text-gray-500">Store</span></span>
+      </a>
+
+      <!-- Navegação Desktop -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Navegação principal">
+        <button onclick="navigateTo('home')" data-nav="home" class="nav-pill px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition">Início</button>
+        <button onclick="navigateTo('catalog')" data-nav="catalog" class="nav-pill px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition">Catálogo</button>
+        <button onclick="startTradeInFlow()" data-nav="tradein-1" class="nav-pill px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition">Simular Troca</button>
+        <button onclick="navigateTo('tracking')" data-nav="tracking" class="nav-pill px-4 py-2 rounded-full text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition">Acompanhar</button>
+      </nav>
+
+      <!-- Ações: Conta & Carrinho -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="navigateTo('auth')" class="flex items-center gap-2 px-3.5 py-2 rounded-full border border-gray-200 bg-white hover:bg-gray-50 text-sm font-medium text-gray-700 transition">
+          <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span id="headerUserLabel">Entrar</span>
+        </button>
+
+        <button onclick="navigateTo('cart')" class="flex items-center gap-2 px-4 py-2 rounded-full bg-[#1D1D1F] hover:bg-gray-800 text-white text-sm font-medium transition shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="hidden sm:inline">Carrinho</span>
+          <span id="headerCartBadge" class="bg-steelBlue text-white text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Acesso Rápido às 12 Telas do Fluxo -->
+    <div class="bg-gray-50/90 border-t border-gray-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
+        <span class="text-gray-400 font-semibold uppercase tracking-wider shrink-0 mr-1">Telas:</span>
+        <button onclick="navigateTo('home')" data-screen-pill="home" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">1. Início</button>
+        <button onclick="navigateTo('auth')" data-screen-pill="auth" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">2. Login/Cadastro</button>
+        <button onclick="navigateTo('catalog')" data-screen-pill="catalog" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">3. Catálogo</button>
+        <button onclick="openProductDetail('iphone-15-pro')" data-screen-pill="product" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">4. Detalhes Produto</button>
+        <button onclick="goToTradeInStep(1)" data-screen-pill="tradein-1" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">5. Troca (1/2)</button>
+        <button onclick="goToTradeInStep(2)" data-screen-pill="tradein-2" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">6. Troca (2/2)</button>
+        <button onclick="navigateTo('cart')" data-screen-pill="cart" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">7. Carrinho</button>
+        <button onclick="navigateTo('shipping')" data-screen-pill="shipping" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">8. Endereço/Troca</button>
+        <button onclick="navigateTo('payment')" data-screen-pill="payment" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">9. Pagamento</button>
+        <button onclick="navigateTo('review')" data-screen-pill="review" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">10. Revisão</button>
+        <button onclick="navigateTo('confirmation')" data-screen-pill="confirmation" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">11. Confirmado</button>
+        <button onclick="navigateTo('tracking')" data-screen-pill="tracking" class="screen-pill px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-gray-600 hover:border-steelBlue shrink-0 transition">12. Acompanhamento</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1">
+
+    <!-- =====================================================================
+         TELA 1: PÁGINA INICIAL (HOME)
+    ====================================================================== -->
+    <section id="view-home" class="spa-view active">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-16">
+        <!-- Hero Banner -->
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 p-6 sm:p-10 lg:p-14">
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-steelBlue-light text-steelBlue text-xs font-bold tracking-wider uppercase">
+                <span>Smart Trade-In Oficial</span>
+              </div>
+
+              <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1D1D1F] leading-[1.12]">
+                Seu iPhone novo começa com seu antigo
+              </h1>
+
+              <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl">
+                Troque seu iPhone usado por desconto na compra de um novo.
+                <strong class="text-[#1D1D1F] font-semibold">Avaliação rápida, 100% segura e sem burocracia.</strong>
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button onclick="navigateTo('catalog')" class="px-6 py-3.5 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white font-semibold text-sm sm:text-base shadow-sm transition">
+                  Explorar Catálogo
+                </button>
+                <button onclick="startTradeInFlow()" class="px-6 py-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-[#1D1D1F] font-semibold text-sm sm:text-base transition">
+                  Simular Troca do meu iPhone
+                </button>
+              </div>
+
+              <!-- Indicadores de Confiança -->
+              <div class="grid grid-cols-3 gap-4 pt-4 border-t border-gray-100 max-w-lg">
+                <div>
+                  <span class="block text-lg sm:text-xl font-bold text-[#1D1D1F]">Até R$ 4.200</span>
+                  <span class="text-xs text-gray-500">de crédito na troca</span>
+                </div>
+                <div>
+                  <span class="block text-lg sm:text-xl font-bold text-[#1D1D1F]">100% Seguro</span>
+                  <span class="text-xs text-gray-500">envio com etiqueta grátis</span>
+                </div>
+                <div>
+                  <span class="block text-lg sm:text-xl font-bold text-[#1D1D1F]">12 Meses</span>
+                  <span class="text-xs text-gray-500">de garantia certificada</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Vitrine Destaque Hero -->
+            <div class="lg:col-span-5">
+              <div class="bg-appleGray rounded-3xl p-6 sm:p-8 border border-gray-200/70 flex flex-col items-center text-center relative">
+                <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
+                  Lançamento
+                </span>
+                <div id="heroIphoneRender" class="my-2"></div>
+                <h2 class="text-xl font-bold text-[#1D1D1F] mt-3">iPhone 17 Pro</h2>
+                <p class="text-sm text-gray-500">Laranja Cósmico • 256 GB</p>
+                <div class="mt-3 flex items-baseline gap-2">
+                  <span class="text-2xl font-extrabold text-[#1D1D1F]">R$ 12.999</span>
+                  <span class="text-xs font-semibold text-confirmGreen bg-confirmGreen-light px-2 py-0.5 rounded-full">
+                    R$ 10.499 c/ troca
+                  </span>
+                </div>
+                <button onclick="openProductDetail('iphone-17-pro')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 border border-gray-200 text-sm font-semibold text-[#1D1D1F] transition">
+                  Ver oferta completa &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção de Categorias -->
+        <div class="mt-14">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-steelBlue">Categorias</span>
+              <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Escolha o seu perfil de iPhone</h2>
+            </div>
+            <button onclick="filterCatalogByCondition('all')" class="text-sm font-semibold text-steelBlue hover:underline">
+              Ver todos os modelos &rarr;
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div onclick="filterCatalogByCondition('Novo')" class="group bg-white p-6 rounded-2xl border border-gray-200/80 hover:border-steelBlue hover:shadow-md transition cursor-pointer">
+              <div class="w-11 h-11 rounded-2xl bg-blue-50 text-steelBlue flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#1D1D1F] mb-1">iPhone Novo</h3>
+              <p class="text-sm text-gray-500 mb-4">Aparelhos lacrados na caixa original com 1 ano de garantia mundial Apple e nota fiscal.</p>
+              <span class="text-sm font-semibold text-steelBlue group-hover:translate-x-1 inline-block transition">Explorar Novos &rarr;</span>
+            </div>
+
+            <div onclick="filterCatalogByCondition('SemiNovo')" class="group bg-white p-6 rounded-2xl border border-gray-200/80 hover:border-steelBlue hover:shadow-md transition cursor-pointer">
+              <div class="w-11 h-11 rounded-2xl bg-purple-50 text-purple-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+                  <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#1D1D1F] mb-1">Seminovo</h3>
+              <p class="text-sm text-gray-500 mb-4">Revisados em 45 pontos técnicos, desbloqueados e com excelente custo-benefício.</p>
+              <span class="text-sm font-semibold text-steelBlue group-hover:translate-x-1 inline-block transition">Explorar Seminovos &rarr;</span>
+            </div>
+
+            <div onclick="filterCatalogByCondition('Certificado')" class="group bg-white p-6 rounded-2xl border border-gray-200/80 hover:border-steelBlue hover:shadow-md transition cursor-pointer">
+              <div class="w-11 h-11 rounded-2xl bg-confirmGreen-light text-confirmGreen flex items-center justify-center mb-4 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-[#1D1D1F] mb-1">Certificado</h3>
+              <p class="text-sm text-gray-500 mb-4">Saúde de bateria acima de 90%, peças originais homologadas e garantia estendida Store.</p>
+              <span class="text-sm font-semibold text-steelBlue group-hover:translate-x-1 inline-block transition">Explorar Certificados &rarr;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vitrine de Mais Vendidos -->
+        <div class="mt-14">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-steelBlue">Mais Vendidos</span>
+              <h2 class="text-2xl font-bold tracking-tight text-[#1D1D1F]">Destaques da iPhone Store</h2>
+            </div>
+
+            <div class="flex flex-wrap gap-2" id="homeTabButtons">
+              <button onclick="setHomeShowcaseFilter('all', this)" class="home-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-[#1D1D1F] text-white transition">Todos</button>
+              <button onclick="setHomeShowcaseFilter('Novo', this)" class="home-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Novo</button>
+              <button onclick="setHomeShowcaseFilter('SemiNovo', this)" class="home-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition">SemiNovo</button>
+              <button onclick="setHomeShowcaseFilter('Certificado', this)" class="home-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 transition">Certificado</button>
+            </div>
+          </div>
+
+          <div id="homeBestSellersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 2: LOGIN E CADASTRO
+    ====================================================================== -->
+    <section id="view-auth" class="spa-view">
+      <div class="max-w-md mx-auto px-4 py-12">
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-7 sm:p-9">
+          <!-- Abas Login / Cadastro -->
+          <div class="grid grid-cols-2 bg-appleGray p-1 rounded-2xl mb-6">
+            <button id="btnTabLogin" onclick="switchAuthMode('login')" class="py-2.5 rounded-xl text-sm font-semibold bg-white text-[#1D1D1F] shadow-sm transition">
+              Login
+            </button>
+            <button id="btnTabRegister" onclick="switchAuthMode('register')" class="py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-800 transition">
+              Cadastro
+            </button>
+          </div>
+
+          <div class="text-center mb-6">
+            <h2 id="authHeading" class="text-2xl font-bold text-[#1D1D1F]">Bem-vindo de volta</h2>
+            <p id="authSubheading" class="text-sm text-gray-500 mt-1">Entre na sua conta para continuar</p>
+          </div>
+
+          <!-- Continuar com a Apple -->
+          <button type="button" onclick="handleAppleSignIn()" class="w-full py-3 px-4 rounded-2xl bg-[#1D1D1F] hover:bg-gray-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 transition shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.15 1.85-1.02 2.96 1.07.08 2.17-.53 2.84-1.34z"/>
+            </svg>
+            Continuar com a Apple
+          </button>
+
+          <div class="relative my-6 flex items-center justify-center">
+            <div class="border-t border-gray-200 w-full"></div>
+            <span class="bg-white px-3 text-xs font-semibold text-gray-400 uppercase">OU</span>
+            <div class="border-t border-gray-200 w-full"></div>
+          </div>
+
+          <form onsubmit="handleAuthFormSubmit(event)" class="space-y-4">
+            <div id="authNameField" class="hidden">
+              <label for="inputAuthName" class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">Nome completo</label>
+              <input type="text" id="inputAuthName" placeholder="Ex: Lucas Oliveira" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm transition" />
+            </div>
+
+            <div>
+              <label for="inputAuthEmail" class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">E-mail</label>
+              <input type="email" id="inputAuthEmail" placeholder="SEUEMAIL@EMAIL.COM" required class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm transition" />
+            </div>
+
+            <div>
+              <label for="inputAuthPassword" class="block text-xs font-semibold text-gray-700 uppercase tracking-wide mb-1.5">Senha</label>
+              <input type="password" id="inputAuthPassword" placeholder="••••••••••" required minlength="4" class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm transition" />
+            </div>
+
+            <button type="submit" id="btnAuthSubmit" class="w-full py-3.5 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white font-semibold text-sm transition shadow-sm mt-2">
+              Entrar
+            </button>
+          </form>
+
+          <!-- Painel de Sessão Ativa -->
+          <div id="activeSessionBanner" class="hidden mt-6 pt-5 border-t border-gray-100 text-center">
+            <p class="text-sm text-gray-600 mb-3">Você está conectado como <strong id="activeSessionEmail" class="text-[#1D1D1F]"></strong></p>
+            <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold transition">
+              Sair da conta
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 3: CATÁLOGO COM BUSCA E FILTROS LATERAIS
+    ====================================================================== -->
+    <section id="view-catalog" class="spa-view">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">Catálogo de iPhones</h1>
+            <p id="catalogCounterText" class="text-sm text-gray-500 mt-1">Mostrando todos os dispositivos disponíveis</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <!-- Barra de Busca -->
+            <div class="relative flex-1 sm:w-72">
+              <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="catalogSearchInput"
+                placeholder="Buscar modelo, cor ou capacidade..."
+                oninput="renderCatalogGrid()"
+                class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-gray-200 text-sm focus:border-steelBlue outline-none"
+              />
+            </div>
+
+            <!-- Ordenação -->
+            <select id="catalogSortSelect" onchange="renderCatalogGrid()" class="px-4 py-2.5 rounded-full bg-white border border-gray-200 text-sm font-medium text-gray-700 outline-none">
+              <option value="featured">Ordenar: Destaques</option>
+              <option value="price-asc">Menor preço</option>
+              <option value="price-desc">Maior preço</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <!-- Sidebar de Filtros -->
+          <aside class="lg:col-span-3 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="text-base font-bold text-[#1D1D1F]">Filtros</h2>
+              <button onclick="resetCatalogFilters()" class="text-xs font-semibold text-steelBlue hover:underline">Limpar</button>
+            </div>
+
+            <!-- Filtro Modelos -->
+            <div class="mb-6">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Modelos</h3>
+              <div class="space-y-2.5 text-sm">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterModel" value="iPhone 13" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>iPhone 13</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterModel" value="iPhone 14" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>iPhone 14</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterModel" value="iPhone 15" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>iPhone 15</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterModel" value="iPhone 17 Pro" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>iPhone 17 Pro</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Filtro Condição -->
+            <div class="mb-6">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Condição</h3>
+              <div class="space-y-2.5 text-sm">
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterCondition" value="Novo" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>Novo</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterCondition" value="SemiNovo" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>SemiNovo</span>
+                </label>
+                <label class="flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" name="filterCondition" value="Certificado" onchange="renderCatalogGrid()" class="w-4 h-4 rounded accent-steelBlue" />
+                  <span>Certificado</span>
+                </label>
+              </div>
+            </div>
+
+            <button onclick="renderCatalogGrid(); showToast('Filtros aplicados!');" class="w-full py-3 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white text-sm font-semibold transition">
+              Aplicar filtros
+            </button>
+          </aside>
+
+          <!-- Grade de Produtos -->
+          <div id="catalogProductsGrid" class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 4: PÁGINA DE DETALHES DO PRODUTO
+    ====================================================================== -->
+    <section id="view-product" class="spa-view">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <button onclick="navigateTo('catalog')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-steelBlue hover:underline mb-6">
+          &larr; Voltar para o catálogo
+        </button>
+
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-6 sm:p-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <!-- Ilustração de Alta Definição do Aparelho -->
+            <div class="lg:col-span-5 bg-appleGray rounded-3xl p-8 flex flex-col items-center justify-center border border-gray-200/60 min-h-[360px]">
+              <div id="pdpPhoneRender"></div>
+              <div class="mt-5 flex flex-wrap justify-center gap-2 text-xs text-gray-500">
+                <span class="bg-white px-3 py-1 rounded-full border border-gray-200">Nota Fiscal</span>
+                <span class="bg-white px-3 py-1 rounded-full border border-gray-200">Desbloqueado</span>
+                <span class="bg-white px-3 py-1 rounded-full border border-gray-200">5G</span>
+              </div>
+            </div>
+
+            <!-- Informações & Ações -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="flex items-center gap-2.5">
+                <span id="pdpConditionTag" class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-steelBlue">Novo</span>
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">Garantia de 12 meses</span>
+              </div>
+
+              <div>
+                <h1 id="pdpTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F]">iPhone 15 Pro</h1>
+                <p id="pdpSubtitle" class="text-base text-gray-500 mt-1">Azul Titânio - 256 GB</p>
+              </div>
+
+              <div class="bg-appleGray rounded-2xl p-5 border border-gray-200/60">
+                <div class="flex flex-wrap items-baseline gap-3">
+                  <span id="pdpPrice" class="text-3xl sm:text-4xl font-extrabold text-[#1D1D1F]">R$ 6.999</span>
+                  <span id="pdpPixBadge" class="text-xs font-bold text-confirmGreen bg-confirmGreen-light px-2.5 py-1 rounded-full">
+                    ou R$ 6.299 no PIX (10% OFF)
+                  </span>
+                </div>
+                <p id="pdpInstallments" class="text-xs sm:text-sm text-gray-500 mt-1.5">
+                  ou em até 12x de R$ 583 sem juros no cartão
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 text-sm font-semibold text-confirmGreen">
+                <span class="w-2.5 h-2.5 rounded-full bg-confirmGreen"></span>
+                <span id="pdpStockStatus">Em estoque - Entrega em 2-3 dias</span>
+              </div>
+
+              <!-- Seletor de Capacidade -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Capacidade</label>
+                <div id="pdpStorageButtons" class="flex flex-wrap gap-2.5"></div>
+              </div>
+
+              <!-- Seletor de Cor -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                  Acabamento: <span id="pdpSelectedColorName" class="text-[#1D1D1F]">Azul Titânio</span>
+                </label>
+                <div id="pdpColorButtons" class="flex items-center gap-3"></div>
+              </div>
+
+              <!-- Botões Principais -->
+              <div class="pt-3 space-y-3">
+                <button onclick="simulateTradeFromProduct()" class="w-full py-4 px-6 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white font-semibold text-base shadow-sm transition">
+                  Simular Troca do meu iPhone
+                </button>
+                <button onclick="addSelectedProductToCart(true)" class="w-full py-4 px-6 rounded-2xl bg-gray-200/80 hover:bg-gray-300/80 text-[#1D1D1F] font-semibold text-base transition">
+                  Adicionar ao Carrinho
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELAS 5 & 6: SIMULADOR DE TROCA (ETAPA 1 DE 2 E ETAPA 2 DE 2)
+    ====================================================================== -->
+    <section id="view-tradein" class="spa-view">
+      <div class="max-w-2xl mx-auto px-4 py-10">
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-6 sm:p-10">
+          <!-- Barra de Progresso -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between text-xs font-bold text-steelBlue mb-2">
+              <span id="tradeStepLabel">Etapa 1 de 2</span>
+              <span id="tradeStepPercent">50%</span>
+            </div>
+            <div class="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+              <div id="tradeProgressBar" class="h-full bg-steelBlue transition-all duration-300" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- ETAPA 1 DE 2: DETALHES DO DISPOSITIVO -->
+          <div id="tradeStep1Content">
+            <h2 class="text-2xl font-bold text-[#1D1D1F]">Detalhes do dispositivo</h2>
+            <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mt-1 mb-6">Passo 1 — Selecione as informações</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+              <div>
+                <label for="selectTradeBrand" class="block text-xs font-semibold text-gray-600 mb-1.5">Marca</label>
+                <select id="selectTradeBrand" onchange="recalculateTradeIn()" class="w-full px-3.5 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium outline-none focus:border-steelBlue">
+                  <option value="Apple">Apple</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="selectTradeModel" class="block text-xs font-semibold text-gray-600 mb-1.5">Modelo</label>
+                <select id="selectTradeModel" onchange="recalculateTradeIn()" class="w-full px-3.5 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium outline-none focus:border-steelBlue">
+                  <option value="iPhone 11">iPhone 11</option>
+                  <option value="iPhone 12">iPhone 12</option>
+                  <option value="iPhone 13">iPhone 13</option>
+                  <option value="iPhone 13 Pro" selected>iPhone 13 Pro</option>
+                  <option value="iPhone 14">iPhone 14</option>
+                  <option value="iPhone 14 Pro">iPhone 14 Pro</option>
+                  <option value="iPhone 15">iPhone 15</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="selectTradeCapacity" class="block text-xs font-semibold text-gray-600 mb-1.5">Capacidade</label>
+                <select id="selectTradeCapacity" onchange="recalculateTradeIn()" class="w-full px-3.5 py-3 rounded-xl border border-gray-200 bg-gray-50 text-sm font-medium outline-none focus:border-steelBlue">
+                  <option value="64 GB">64 GB</option>
+                  <option value="128 GB">128 GB</option>
+                  <option value="256 GB" selected>256 GB</option>
+                  <option value="512 GB">512 GB</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-4 border-t border-gray-100">
+              <button onclick="navigateTo('catalog')" class="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700 transition">
+                Cancelar
+              </button>
+              <button onclick="goToTradeInStep(2)" class="px-7 py-3 rounded-xl bg-steelBlue hover:bg-steelBlue-hover text-white text-sm font-semibold transition">
+                Continuar
+              </button>
+            </div>
+          </div>
+
+          <!-- ETAPA 2 DE 2: ESTADO FÍSICO DO DISPOSITIVO -->
+          <div id="tradeStep2Content" class="hidden">
+            <h2 class="text-2xl font-bold text-[#1D1D1F]">Estado físico do dispositivo</h2>
+            <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mt-1 mb-6">Passo 2 — Selecione as informações</p>
+
+            <div class="space-y-3.5 mb-6">
+              <!-- Pergunta Tela -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-appleGray border border-gray-200/70">
+                <div>
+                  <strong class="text-sm font-bold text-[#1D1D1F] block">Tela</strong>
+                  <span class="text-xs text-gray-500">Liga perfeitamente, sem trincos, rachaduras ou manchas?</span>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="tradeScreen" value="sim" checked onchange="recalculateTradeIn()" class="sr-only peer" />
+                    <span class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 peer-checked:bg-steelBlue peer-checked:text-white peer-checked:border-steelBlue transition">Sim</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="tradeScreen" value="nao" onchange="recalculateTradeIn()" class="sr-only peer" />
+                    <span class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 peer-checked:bg-steelBlue peer-checked:text-white peer-checked:border-steelBlue transition">Não</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pergunta Bateria -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-appleGray border border-gray-200/70">
+                <div>
+                  <strong class="text-sm font-bold text-[#1D1D1F] block">Bateria</strong>
+                  <span class="text-xs text-gray-500">Saúde acima de 80% e carregando normalmente?</span>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="tradeBattery" value="sim" checked onchange="recalculateTradeIn()" class="sr-only peer" />
+                    <span class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 peer-checked:bg-steelBlue peer-checked:text-white peer-checked:border-steelBlue transition">Sim</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="tradeBattery" value="nao" onchange="recalculateTradeIn()" class="sr-only peer" />
+                    <span class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 peer-checked:bg-steelBlue peer-checked:text-white peer-checked:border-steelBlue transition">Não</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Pergunta Botões -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-appleGray border border-gray-200/70">
+                <div>
+                  <strong class="text-sm font-bold text-[#1D1D1F] block">Botões</strong>
+                  <span class="text-xs text-gray-500">Botões físicos, Face ID e câmeras funcionando?</span>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="tradeButtons" value="sim" checked onchange="recalculateTradeIn()" class="sr-only peer" />
+                    <span class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 peer-checked:bg-steelBlue peer-checked:text-white peer-checked:border-steelBlue transition">Sim</span>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="tradeButtons" value="nao" onchange="recalculateTradeIn()" class="sr-only peer" />
+                    <span class="inline-block px-4 py-2 rounded-xl text-xs font-bold bg-white border border-gray-200 peer-checked:bg-steelBlue peer-checked:text-white peer-checked:border-steelBlue transition">Não</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quadro de Valor Calculado -->
+            <div class="p-5 rounded-2xl bg-confirmGreen-light border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-confirmGreen block">Abatimento aprovado na troca</span>
+                <p id="tradeSummaryDevice" class="text-sm font-medium text-gray-700 mt-0.5">Apple iPhone 13 Pro • 256 GB</p>
+              </div>
+              <div class="sm:text-right">
+                <span id="tradeEstimatedCredit" class="text-2xl sm:text-3xl font-extrabold text-confirmGreen block">R$ 2.500</span>
+                <span id="tradeCartImpactText" class="text-xs text-gray-600">Valor do iPhone no carrinho: R$ 10.499</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-4 border-t border-gray-100">
+              <button onclick="goToTradeInStep(1)" class="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700 transition">
+                Voltar
+              </button>
+              <button onclick="confirmTradeInEvaluation()" class="px-7 py-3 rounded-xl bg-steelBlue hover:bg-steelBlue-hover text-white text-sm font-semibold transition">
+                Confirmar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 7: CARRINHO
+    ====================================================================== -->
+    <section id="view-cart" class="spa-view">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <!-- Stepper Checkout -->
+        <div class="flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold mb-8">
+          <span class="text-steelBlue">1. Carrinho</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-gray-400">2. Endereço e Troca</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-gray-400">3. Pagamento</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-gray-400">4. Revisão</span>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="cartEmptyBox" class="hidden bg-white rounded-3xl border border-gray-200 p-12 text-center max-w-lg mx-auto">
+          <h2 class="text-xl font-bold text-[#1D1D1F] mb-2">Seu carrinho está vazio</h2>
+          <p class="text-sm text-gray-500 mb-6">Escolha um iPhone no catálogo ou simule a troca do seu aparelho atual.</p>
+          <button onclick="navigateTo('catalog')" class="px-6 py-3 rounded-2xl bg-steelBlue text-white text-sm font-semibold">
+            Explorar Catálogo
+          </button>
+        </div>
+
+        <!-- Conteúdo do Carrinho -->
+        <div id="cartFilledGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          <div class="lg:col-span-8 space-y-4">
+            <div id="cartItemsContainer" class="space-y-4"></div>
+            <div id="cartTradeInBanner" class="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-sm"></div>
+          </div>
+
+          <!-- Resumo de Valores -->
+          <aside class="lg:col-span-4 bg-white rounded-3xl border border-gray-200/80 p-6 shadow-sm">
+            <h3 class="text-lg font-bold text-[#1D1D1F] mb-4">Resumo do Carrinho</h3>
+
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between">
+                <span class="text-gray-500 font-medium">SUBTOTAL</span>
+                <strong id="cartSubtotalValue" class="text-[#1D1D1F]">R$ 12.999</strong>
+              </div>
+              <div class="flex justify-between text-confirmGreen">
+                <span class="font-medium">ABATIMENTO DE TROCA</span>
+                <strong id="cartTradeDiscountValue">- R$ 2.500</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-500 font-medium">FRETE</span>
+                <span class="text-confirmGreen font-semibold">Grátis</span>
+              </div>
+            </div>
+
+            <div class="border-t border-gray-100 my-4 pt-4 flex justify-between items-baseline">
+              <span class="text-sm font-bold text-[#1D1D1F]">TOTAL FINAL</span>
+              <strong id="cartFinalTotalValue" class="text-2xl font-extrabold text-[#1D1D1F]">R$ 10.499</strong>
+            </div>
+
+            <button onclick="navigateTo('shipping')" class="w-full py-3.5 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white font-semibold text-sm transition shadow-sm">
+              Continuar
+            </button>
+            <button onclick="navigateTo('catalog')" class="w-full mt-2.5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs transition">
+              Adicionar outro aparelho
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 8: ENDEREÇO E MODALIDADES DE TROCA
+    ====================================================================== -->
+    <section id="view-shipping" class="spa-view">
+      <div class="max-w-2xl mx-auto px-4 py-8">
+        <div class="flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold mb-8">
+          <span class="text-confirmGreen">1. Carrinho</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-steelBlue">2. Endereço e Troca</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-gray-400">3. Pagamento</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-gray-400">4. Revisão</span>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-6 sm:p-10">
+          <h2 class="text-2xl font-bold text-[#1D1D1F]">Endereço e Modalidades de Troca</h2>
+          <p class="text-sm text-gray-500 mt-1 mb-6">Onde devemos entregar ou onde você fará a troca?</p>
+
+          <form onsubmit="submitShippingForm(event)" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputCep" class="block text-xs font-semibold text-gray-600 mb-1.5">CEP</label>
+                <input type="text" id="inputCep" value="89201-000" maxlength="9" placeholder="00000-000" oninput="onCepTyped(this.value)" required class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm font-medium" />
+              </div>
+              <div>
+                <label for="inputCityState" class="block text-xs font-semibold text-gray-600 mb-1.5">Cidade / Estado</label>
+                <input type="text" id="inputCityState" value="Joinville, Santa Catarina - SC" required class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm font-medium" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="sm:col-span-2">
+                <label for="inputStreet" class="block text-xs font-semibold text-gray-600 mb-1.5">Rua / Avenida</label>
+                <input type="text" id="inputStreet" value="Rua do Príncipe" required class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm font-medium" />
+              </div>
+              <div>
+                <label for="inputNumber" class="block text-xs font-semibold text-gray-600 mb-1.5">Número</label>
+                <input type="text" id="inputNumber" value="350" required class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-steelBlue outline-none text-sm font-medium" />
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <h3 class="text-sm font-bold text-[#1D1D1F] mb-3">Modalidade de troca</h3>
+              <div class="space-y-3">
+                <label id="cardModalityCorreios" class="flex items-start gap-3.5 p-4 rounded-2xl border-2 border-steelBlue bg-steelBlue-light/40 cursor-pointer transition">
+                  <input type="radio" name="tradeModality" value="Enviar pelos Correios" checked onchange="updateModalitySelection()" class="mt-1 accent-steelBlue" />
+                  <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <strong class="text-sm font-bold text-[#1D1D1F]">Enviar pelos Correios</strong>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-confirmGreen-light text-confirmGreen">Recomendado</span>
+                    </div>
+                    <p class="text-xs text-gray-600 mt-1">Receba seu iPhone novo primeiro, transfira seus dados com tranquilidade e envie o antigo com etiqueta pré-paga grátis.</p>
+                  </div>
+                </label>
+
+                <label id="cardModalityStore" class="flex items-start gap-3.5 p-4 rounded-2xl border-2 border-gray-200 bg-white cursor-pointer transition">
+                  <input type="radio" name="tradeModality" value="Entregar nas lojas" onchange="updateModalitySelection()" class="mt-1 accent-steelBlue" />
+                  <div class="flex-1">
+                    <strong class="text-sm font-bold text-[#1D1D1F] block">Entregar nas lojas</strong>
+                    <p class="text-xs text-gray-600 mt-1">Entregue seu dispositivo usado em uma loja parceira iPhone Store em Joinville - SC.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 pt-4 border-t border-gray-100">
+              <button type="button" onclick="navigateTo('cart')" class="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700 transition">
+                Voltar
+              </button>
+              <button type="submit" class="px-7 py-3 rounded-xl bg-steelBlue hover:bg-steelBlue-hover text-white text-sm font-semibold transition">
+                Continuar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 9: PAGAMENTO (PIX, CARTÃO E HÍBRIDO)
+    ====================================================================== -->
+    <section id="view-payment" class="spa-view">
+      <div class="max-w-2xl mx-auto px-4 py-8">
+        <div class="flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold mb-8">
+          <span class="text-confirmGreen">1. Carrinho</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-confirmGreen">2. Endereço e Troca</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-steelBlue">3. Pagamento</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-gray-400">4. Revisão</span>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-6 sm:p-10">
+          <h2 class="text-2xl font-bold text-[#1D1D1F]">Pagamento</h2>
+          <p class="text-sm text-gray-500 mt-1 mb-6">Escolha a forma de pagamento</p>
+
+          <div class="space-y-3.5">
+            <!-- PIX -->
+            <label id="optionPayPix" class="flex items-start gap-3.5 p-4 rounded-2xl border-2 border-steelBlue bg-steelBlue-light/40 cursor-pointer transition">
+              <input type="radio" name="paymentType" value="PIX" checked onchange="selectPaymentOption('PIX')" class="mt-1 accent-steelBlue" />
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <strong class="text-base font-bold text-[#1D1D1F]">PIX</strong>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-confirmGreen-light text-confirmGreen">10% OFF</span>
+                  </div>
+                  <strong id="payPixAmount" class="text-lg font-extrabold text-[#1D1D1F]">R$ 9.449</strong>
+                </div>
+                <p id="payPixDesc" class="text-xs text-gray-600 mt-1">À vista com desconto de R$ 1.050 • Aprovação imediata - Pix instantâneo</p>
+              </div>
+            </label>
+
+            <!-- Cartão -->
+            <label id="optionPayCard" class="flex items-start gap-3.5 p-4 rounded-2xl border-2 border-gray-200 bg-white cursor-pointer transition">
+              <input type="radio" name="paymentType" value="Cartão" onchange="selectPaymentOption('Cartão')" class="mt-1 accent-steelBlue" />
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong class="text-base font-bold text-[#1D1D1F]">Cartão</strong>
+                  <strong id="payCardAmount" class="text-lg font-extrabold text-[#1D1D1F]">R$ 10.499</strong>
+                </div>
+                <p id="payCardDesc" class="text-xs text-gray-600 mt-1">Em até 12x de R$ 875 sem juros no cartão de crédito</p>
+              </div>
+            </label>
+
+            <!-- Híbrido -->
+            <label id="optionPayHybrid" class="flex items-start gap-3.5 p-4 rounded-2xl border-2 border-gray-200 bg-white cursor-pointer transition">
+              <input type="radio" name="paymentType" value="Híbrido" onchange="selectPaymentOption('Híbrido')" class="mt-1 accent-steelBlue" />
+              <div class="flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <strong class="text-base font-bold text-[#1D1D1F]">Híbrido</strong>
+                  <strong id="payHybridAmount" class="text-lg font-extrabold text-[#1D1D1F]">R$ 10.299</strong>
+                </div>
+                <p class="text-xs text-gray-600 mt-1">Combine PIX + Cartão em até 6x — personalize o valor</p>
+
+                <!-- Configurador Híbrido Interativo -->
+                <div id="hybridPanel" class="hidden mt-4 p-4 rounded-2xl bg-white border border-gray-200 space-y-3" onclick="event.stopPropagation()">
+                  <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="text-gray-600">Entrada no PIX (com 10% OFF):</span>
+                    <strong id="hybridSliderLabel" class="text-steelBlue text-sm">R$ 2.000</strong>
+                  </div>
+
+                  <input type="range" id="hybridRangeSlider" min="500" max="10000" step="100" value="2000" oninput="recalculateHybrid()" class="hybrid-slider" />
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-appleGray p-3 rounded-xl text-xs">
+                    <div>
+                      <span class="text-gray-500 block">Você paga no PIX</span>
+                      <strong id="hybridPixNetText" class="text-confirmGreen font-bold text-sm">R$ 1.800</strong>
+                    </div>
+                    <div>
+                      <span class="text-gray-500 block">Restante no Cartão</span>
+                      <strong id="hybridCardNetText" class="text-[#1D1D1F] font-bold text-sm">6x de R$ 1.417</strong>
+                    </div>
+                    <div>
+                      <label for="hybridInstallmentsSelect" class="text-gray-500 block mb-0.5">Parcelas</label>
+                      <select id="hybridInstallmentsSelect" onchange="recalculateHybrid()" class="w-full px-2 py-1 rounded-lg border border-gray-200 bg-white font-semibold text-xs">
+                        <option value="1">1x sem juros</option>
+                        <option value="2">2x sem juros</option>
+                        <option value="3">3x sem juros</option>
+                        <option value="4">4x sem juros</option>
+                        <option value="5">5x sem juros</option>
+                        <option value="6" selected>6x sem juros</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-gray-100">
+            <button onclick="navigateTo('shipping')" class="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700 transition">
+              Voltar
+            </button>
+            <button onclick="navigateTo('review')" class="px-7 py-3 rounded-xl bg-steelBlue hover:bg-steelBlue-hover text-white text-sm font-semibold transition">
+              Continuar para revisão
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 10: REVISÃO DO PEDIDO
+    ====================================================================== -->
+    <section id="view-review" class="spa-view">
+      <div class="max-w-2xl mx-auto px-4 py-8">
+        <div class="flex items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold mb-8">
+          <span class="text-confirmGreen">1. Carrinho</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-confirmGreen">2. Endereço e Troca</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-confirmGreen">3. Pagamento</span>
+          <span class="text-gray-300">&rarr;</span>
+          <span class="text-steelBlue">4. Revisão</span>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-6 sm:p-10 space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold text-[#1D1D1F]">Revisão do Pedido</h2>
+            <p class="text-sm text-gray-500 mt-1">Confira todos os detalhes antes de finalizar</p>
+          </div>
+
+          <!-- Lista de Produtos -->
+          <div id="reviewProductsList" class="space-y-3 pb-5 border-b border-gray-100"></div>
+
+          <!-- Entrega -->
+          <div class="pb-5 border-b border-gray-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Entrega e Modalidade</h3>
+            <p id="reviewDeliveryAddress" class="text-sm font-medium text-[#1D1D1F]">Joinville, Santa Catarina - SC</p>
+            <p class="text-xs font-semibold text-confirmGreen mt-1">Entrega — 08-15 de Outubro, Grátis</p>
+          </div>
+
+          <!-- Trade-in -->
+          <div id="reviewTradeBox" class="pb-5 border-b border-gray-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Trade-in</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-appleGray">
+              <strong id="reviewTradeDesc" class="text-sm font-bold text-[#1D1D1F]">iPhone 13 Pro — Valor de troca - R$ 2.500</strong>
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-confirmGreen-light text-confirmGreen">Dispositivo aprovado para troca</span>
+            </div>
+          </div>
+
+          <!-- Resumo do Pedido -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Resumo do pedido</h3>
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Subtotal do produto</span>
+                <strong id="reviewSubtotalText">R$ 12.999</strong>
+              </div>
+              <div class="flex justify-between text-confirmGreen">
+                <span>Desconto PIX aplicado</span>
+                <strong id="reviewPixDiscountText">- R$ 1.050</strong>
+              </div>
+              <div class="flex justify-between text-confirmGreen">
+                <span>Trade-in aplicado</span>
+                <strong id="reviewTradeDiscountText">- R$ 2.500</strong>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Forma de pagamento</span>
+                <span id="reviewPaymentMethodText" class="font-semibold text-[#1D1D1F]">PIX (10% OFF)</span>
+              </div>
+            </div>
+
+            <div class="border-t border-gray-100 mt-4 pt-4 flex justify-between items-baseline">
+              <span class="text-base font-bold text-[#1D1D1F]">Total Final</span>
+              <strong id="reviewGrandTotalText" class="text-2xl font-extrabold text-[#1D1D1F]">R$ 9.449</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <button onclick="navigateTo('payment')" class="px-5 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700 transition">
+              Voltar
+            </button>
+            <button onclick="confirmCompleteOrder()" class="px-8 py-3.5 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white text-sm font-bold shadow-sm transition">
+              Confirmar pedido
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 11: CONFIRMAÇÃO DO PEDIDO #1234
+    ====================================================================== -->
+    <section id="view-confirmation" class="spa-view">
+      <div class="max-w-xl mx-auto px-4 py-10">
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-7 sm:p-10 text-center">
+          <!-- Ícone Verde de Confirmação -->
+          <div class="w-20 h-20 rounded-full bg-confirmGreen-light text-confirmGreen flex items-center justify-center mx-auto mb-5 shadow-inner">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+
+          <h2 id="confirmedOrderTitle" class="text-2xl sm:text-3xl font-extrabold text-[#1D1D1F]">Pedido #1234 confirmado</h2>
+          <p class="text-sm text-gray-500 mt-2 leading-relaxed max-w-md mx-auto">
+            Seu novo iPhone foi confirmado com sucesso.<br />
+            Agora vamos preparar seu dispositivo e garantir que tudo esteja seguro.
+          </p>
+
+          <!-- Checklist Interativo -->
+          <div class="mt-7 text-left bg-appleGray rounded-2xl p-5 space-y-3 border border-gray-200/70">
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200/60 cursor-pointer">
+              <input type="checkbox" checked class="w-4 h-4 rounded accent-confirmGreen" />
+              <span class="text-sm font-medium text-[#1D1D1F]">Backup do iCloud concluído</span>
+            </label>
+
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200/60 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 rounded accent-confirmGreen" />
+              <span class="text-sm font-medium text-[#1D1D1F]">Remover Buscar do iPhone</span>
+            </label>
+
+            <button type="button" onclick="openTutorialModal()" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-white hover:bg-steelBlue-light/50 border border-gray-200 text-left transition">
+              <span class="text-sm font-semibold text-steelBlue">Tutorial - Troca de dispositivo</span>
+              <span class="text-xs font-bold text-steelBlue">Ver guia &rarr;</span>
+            </button>
+          </div>
+
+          <div class="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
+            <button onclick="navigateTo('tracking')" class="px-7 py-3.5 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white font-semibold text-sm transition shadow-sm">
+              Acompanhar entrega
+            </button>
+            <button onclick="navigateTo('home')" class="px-6 py-3.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition">
+              Voltar à loja
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TELA 12: ACOMPANHAMENTO DE ENTREGA
+    ====================================================================== -->
+    <section id="view-tracking" class="spa-view">
+      <div class="max-w-xl mx-auto px-4 py-10">
+        <div class="bg-white rounded-3xl border border-gray-200/80 shadow-sm p-6 sm:p-10">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-8">
+            <div>
+              <h2 class="text-2xl font-bold text-[#1D1D1F]">Acompanhamento</h2>
+              <p id="trackingHeaderSubtitle" class="text-xs sm:text-sm text-gray-500 mt-0.5">Pedido #1234 • Joinville, Santa Catarina - SC</p>
+            </div>
+            <button onclick="cycleTrackingStatus()" class="text-xs font-semibold text-steelBlue bg-steelBlue-light px-3 py-1.5 rounded-full hover:opacity-80 transition">
+              Atualizar etapa &rarr;
+            </button>
+          </div>
+
+          <!-- Linha do Tempo -->
+          <div id="trackingTimelineContainer" class="relative pl-8 border-l-2 border-gray-200 ml-3 space-y-8">
+            <div class="timeline-step relative" data-step-index="0">
+              <span class="step-dot w-4 h-4 rounded-full bg-steelBlue ring-4 ring-white absolute -left-[41px] top-1"></span>
+              <h3 class="text-base font-bold text-[#1D1D1F]">Pedido em preparo</h3>
+              <span class="text-xs font-bold text-steelBlue block mt-0.5">EM CENTRO DE DISTRIBUIÇÃO - 03 OUT, 8H</span>
+              <p class="text-xs text-gray-500 mt-1">Nota fiscal emitida e aparelho lacrado conferido pela equipe técnica.</p>
+            </div>
+
+            <div class="timeline-step relative" data-step-index="1">
+              <span class="step-dot w-4 h-4 rounded-full bg-steelBlue ring-4 ring-white absolute -left-[41px] top-1"></span>
+              <h3 class="text-base font-bold text-[#1D1D1F]">Em transporte</h3>
+              <span class="text-xs font-bold text-steelBlue block mt-0.5">SAIU DO CENTRO - A CAMINHO, 05 OUT, 14H</span>
+              <p class="text-xs text-gray-500 mt-1">Objeto em transferência para a unidade de distribuição local.</p>
+            </div>
+
+            <div class="timeline-step relative" data-step-index="2">
+              <span class="step-dot w-4 h-4 rounded-full bg-gray-300 ring-4 ring-white absolute -left-[41px] top-1"></span>
+              <h3 class="text-base font-bold text-[#1D1D1F]">Chegada</h3>
+              <span class="text-xs font-bold text-gray-400 block mt-0.5">ENTREGA ESTIMADA - ENTRE 10H E 14H</span>
+              <p class="text-xs text-gray-500 mt-1">Apresente um documento com foto no momento da entrega.</p>
+            </div>
+          </div>
+
+          <div class="mt-9 pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
+            <button onclick="openShippingDetailsModal()" class="flex-1 py-3.5 px-5 rounded-2xl bg-steelBlue hover:bg-steelBlue-hover text-white font-semibold text-sm transition">
+              Ver detalhes do envio
+            </button>
+            <button onclick="navigateTo('home')" class="py-3.5 px-5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-sm transition">
+              Início
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Tutorial - Troca de Dispositivo -->
+  <div id="modalTutorial" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeTutorialModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-[#1D1D1F]">Tutorial — Troca de dispositivo</h3>
+        <button onclick="closeTutorialModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+      </div>
+      <ol class="list-decimal pl-5 space-y-3 text-sm text-gray-600 mb-6">
+        <li><strong class="text-[#1D1D1F]">Backup no iCloud:</strong> Acesse <em>Ajustes &gt; [Seu Nome] &gt; iCloud &gt; Backup do iCloud</em> e toque em Fazer Backup Agora.</li>
+        <li><strong class="text-[#1D1D1F]">Remover Buscar do iPhone:</strong> Vá em <em>Ajustes &gt; [Seu Nome] &gt; Buscar</em> e desative a opção digitando sua senha Apple.</li>
+        <li><strong class="text-[#1D1D1F]">Apagar dados pessoais:</strong> Entre em <em>Ajustes &gt; Geral &gt; Transferir ou Redefinir o iPhone &gt; Apagar Conteúdo e Ajustes</em>.</li>
+        <li><strong class="text-[#1D1D1F]">Envio protegido:</strong> Utilize a embalagem acolchoada enviada junto ao pedido e a etiqueta reversa já paga.</li>
+      </ol>
+      <button onclick="closeTutorialModal()" class="w-full py-3 rounded-2xl bg-steelBlue text-white font-semibold text-sm">
+        Entendi
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Detalhes do Envio -->
+  <div id="modalShippingDetails" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4" onclick="closeShippingDetailsModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-[#1D1D1F]">Detalhes do envio</h3>
+        <button onclick="closeShippingDetailsModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3 text-sm text-gray-600 bg-appleGray p-4 rounded-2xl mb-6">
+        <p><strong class="text-[#1D1D1F]">Pedido:</strong> #<span id="modalOrderNum">1234</span></p>
+        <p><strong class="text-[#1D1D1F]">Código de Rastreio:</strong> BR948102945SC</p>
+        <p><strong class="text-[#1D1D1F]">Transportadora:</strong> Correios SEDEX / Apple Express</p>
+        <p><strong class="text-[#1D1D1F]">Endereço de Entrega:</strong> <span id="modalShippingAddr">Rua do Príncipe, 350 — Joinville, Santa Catarina - SC</span></p>
+        <p><strong class="text-[#1D1D1F]">Modalidade de Troca:</strong> <span id="modalShippingModality">Enviar pelos Correios</span></p>
+        <p><strong class="text-[#1D1D1F]">Etiqueta Reversa Trade-in:</strong> REV-89201-SC (Frete Grátis)</p>
+      </div>
+      <button onclick="closeShippingDetailsModal()" class="w-full py-3 rounded-2xl bg-steelBlue text-white font-semibold text-sm">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- Rodapé -->
+  <footer class="bg-white border-t border-gray-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+      <div class="flex items-center gap-2 text-[#1D1D1F] font-semibold">
+        <span>iPhone Store</span>
+        <span class="text-gray-300">•</span>
+        <span class="font-normal text-gray-500">Joinville, Santa Catarina - SC</span>
+      </div>
+      <p>Programa Oficial de Compra e Troca Inteligente • Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Lógica JavaScript Completa e Self-Contained -->
+  <script>
+    // =========================================================================
+    // 1. CATÁLOGO DE PRODUTOS
+    // =========================================================================
+    const PRODUCTS_DB = [
+      {
+        id: 'iphone-15-pro',
+        model: 'iPhone 15',
+        name: 'iPhone 15 Pro',
+        condition: 'Novo',
+        defaultColor: 'Azul Titânio',
+        colors: [
+          { name: 'Azul Titânio', hex: '#41536B', screenAccent: '#60A5FA' },
+          { name: 'Titânio Natural', hex: '#9E9B95', screenAccent: '#E5E7EB' },
+          { name: 'Titânio Preto', hex: '#26272B', screenAccent: '#9CA3AF' }
+        ],
+        defaultStorage: '256 GB',
+        storages: [
+          { size: '128 GB', price: 6499 },
+          { size: '256 GB', price: 6999 },
+          { size: '512 GB', price: 7999 }
+        ],
+        stock: 'Em estoque - Entrega em 2-3 dias'
+      },
+      {
+        id: 'iphone-17-pro',
+        model: 'iPhone 17 Pro',
+        name: 'iPhone 17 Pro',
+        condition: 'Novo',
+        defaultColor: 'Laranja Cósmico',
+        colors: [
+          { name: 'Laranja Cósmico', hex: '#E36D2D', screenAccent: '#FB923C' },
+          { name: 'Titânio Prata', hex: '#D4D6DA', screenAccent: '#F3F4F6' },
+          { name: 'Grafite Profundo', hex: '#232529', screenAccent: '#94A3B8' }
+        ],
+        defaultStorage: '256 GB',
+        storages: [
+          { size: '256 GB', price: 12999 },
+          { size: '512 GB', price: 14499 }
+        ],
+        stock: 'Em estoque - Entrega em 2-3 dias'
+      },
+      {
+        id: 'iphone-14-pro',
+        model: 'iPhone 14',
+        name: 'iPhone 14 Pro',
+        condition: 'Novo',
+        defaultColor: 'Roxo Profundo',
+        colors: [
+          { name: 'Roxo Profundo', hex: '#54465E', screenAccent: '#C084FC' },
+          { name: 'Prateado', hex: '#E2E4E8', screenAccent: '#F8FAFC' },
+          { name: 'Preto Espacial', hex: '#1F2024', screenAccent: '#64748B' }
+        ],
+        defaultStorage: '256 GB',
+        storages: [
+          { size: '128 GB', price: 6700 },
+          { size: '256 GB', price: 7200 }
+        ],
+        stock: 'Em estoque - Entrega em 2-3 dias'
+      },
+      {
+        id: 'iphone-15-standard',
+        model: 'iPhone 15',
+        name: 'iPhone 15',
+        condition: 'Novo',
+        defaultColor: 'Azul',
+        colors: [
+          { name: 'Azul', hex: '#94B4D1', screenAccent: '#BAE6FD' },
+          { name: 'Preto', hex: '#27292E', screenAccent: '#94A3B8' },
+          { name: 'Estelar', hex: '#EFECE6', screenAccent: '#FEF3C7' }
+        ],
+        defaultStorage: '128 GB',
+        storages: [
+          { size: '128 GB', price: 5499 },
+          { size: '256 GB', price: 6199 }
+        ],
+        stock: 'Em estoque - Entrega em 2-3 dias'
+      },
+      {
+        id: 'iphone-14-certificado',
+        model: 'iPhone 14',
+        name: 'iPhone 14',
+        condition: 'Certificado',
+        defaultColor: 'Meia-Noite',
+        colors: [
+          { name: 'Meia-Noite', hex: '#212630', screenAccent: '#60A5FA' },
+          { name: 'Estelar', hex: '#F1EFEA', screenAccent: '#FDE68A' }
+        ],
+        defaultStorage: '128 GB',
+        storages: [
+          { size: '128 GB', price: 4299 },
+          { size: '256 GB', price: 4799 }
+        ],
+        stock: 'Em estoque - Certificado (Bateria > 90%)'
+      },
+      {
+        id: 'iphone-13-seminovo',
+        model: 'iPhone 13',
+        name: 'iPhone 13',
+        condition: 'SemiNovo',
+        defaultColor: 'Meia-Noite',
+        colors: [
+          { name: 'Meia-Noite', hex: '#242933', screenAccent: '#93C5FD' },
+          { name: 'Azul', hex: '#2E5B88', screenAccent: '#60A5FA' }
+        ],
+        defaultStorage: '128 GB',
+        storages: [
+          { size: '128 GB', price: 1500 },
+          { size: '256 GB', price: 1850 }
+        ],
+        stock: 'Em estoque - Revisado e aprovado'
+      }
+    ];
+
+    const TRADE_BASE_TABLE = {
+      'iPhone 11': 1100,
+      'iPhone 12': 1500,
+      'iPhone 13': 1900,
+      'iPhone 13 Pro': 2500,
+      'iPhone 14': 2700,
+      'iPhone 14 Pro': 3400,
+      'iPhone 15': 3800
+    };
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL DA APLICAÇÃO
+    // =========================================================================
+    const appState = {
+      currentView: 'home',
+      user: null,
+      homeFilter: 'all',
+      selectedProduct: PRODUCTS_DB[0], // iPhone 15 Pro por padrão na Tela 4
+      selectedColor: PRODUCTS_DB[0].defaultColor,
+      selectedStorage: PRODUCTS_DB[0].defaultStorage,
+      // Carrinho pré-carregado conforme Tela 7 do protótipo (iPhone 17 Pro Laranja Cósmico 256 GB)
+      cart: [
+        {
+          productId: 'iphone-17-pro',
+          name: 'iPhone 17 Pro',
+          color: 'Laranja Cósmico',
+          storage: '256 GB',
+          price: 12999,
+          hex: '#E36D2D',
+          screenAccent: '#FB923C',
+          qty: 1
+        }
+      ],
+      // Trade-in ativo por padrão conforme Tela 7 (Abatimento de R$ 2.500 -> Total Final R$ 10.499)
+      tradeIn: {
+        active: true,
+        brand: 'Apple',
+        model: 'iPhone 13 Pro',
+        capacity: '256 GB',
+        credit: 2500
+      },
+      shipping: {
+        cep: '89201-000',
+        cityState: 'Joinville, Santa Catarina - SC',
+        street: 'Rua do Príncipe',
+        number: '350',
+        modality: 'Enviar pelos Correios'
+      },
+      payment: {
+        method: 'PIX',
+        hybridPixGross: 2000,
+        hybridInstallments: 6
+      },
+      orderNumber: '1234',
+      trackingStep: 1
+    };
+
+    // =========================================================================
+    // 3. INICIALIZAÇÃO E UTILITÁRIOS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Renderiza o destaque da Hero
+      document.getElementById('heroIphoneRender').innerHTML = buildIphoneSVG('#E36D2D', '#FB923C', 130, 195);
+
+      renderHomeBestSellers();
+      renderCatalogGrid();
+      renderProductDetailView();
+      recalculateTradeIn();
+      renderCartView();
+      updateHeaderBadges();
+      updateTrackingTimeline();
+      highlightActiveNavigation('home');
+    });
+
+    function formatCurrency(value) {
+      return value.toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        maximumFractionDigits: 0
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const label = document.getElementById('toastMessage');
+      label.textContent = msg;
+      toast.classList.remove('translate-y-6', 'opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-6', 'opacity-0');
+      }, 3000);
+    }
+
+    // Ilustração Vetorial Realista de iPhone (100% nítida e imune a falhas de rede)
+    function buildIphoneSVG(bodyHex = '#41536B', screenAccent = '#60A5FA', width = 110, height = 168) {
+      const uid = Math.random().toString(36).substring(2, 8);
+      return `
+        <svg width="${width}" height="${height}" viewBox="0 0 180 270" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md mx-auto">
+          <defs>
+            <linearGradient id="screenGrad_${uid}" x1="0" y1="0" x2="180" y2="270" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="55%" stop-color="${screenAccent}" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#090D16"/>
+            </linearGradient>
+          </defs>
+          <!-- Corpo Traseiro em Titânio / Alumínio -->
+          <rect x="10" y="10" width="96" height="240" rx="24" fill="${bodyHex}" stroke="#1F2937" stroke-width="2.5"/>
+          <!-- Módulo de Câmeras Pro -->
+          <rect x="18" y="20" width="44" height="48" rx="12" fill="#111827" fill-opacity="0.32" stroke="#FFFFFF" stroke-opacity="0.25"/>
+          <circle cx="30" cy="33" r="8" fill="#0F172A" stroke="#9CA3AF" stroke-width="2"/>
+          <circle cx="30" cy="33" r="3" fill="#1E3A8A"/>
+          <circle cx="30" cy="55" r="8" fill="#0F172A" stroke="#9CA3AF" stroke-width="2"/>
+          <circle cx="30" cy="55" r="3" fill="#1E3A8A"/>
+          <circle cx="50" cy="44" r="8" fill="#0F172A" stroke="#9CA3AF" stroke-width="2"/>
+          <circle cx="50" cy="44" r="3" fill="#1E3A8A"/>
+          <circle cx="50" cy="27" r="3" fill="#FEF3C7"/>
+          <!-- Ícone central discreto -->
+          <circle cx="58" cy="135" r="10" fill="#FFFFFF" fill-opacity="0.22"/>
+
+          <!-- Tela Frontal Sobreposta com Dynamic Island -->
+          <rect x="74" y="20" width="96" height="240" rx="24" fill="#111827" stroke="#374151" stroke-width="2.5"/>
+          <rect x="79" y="25" width="86" height="230" rx="20" fill="url(#screenGrad_${uid})"/>
+          <!-- Dynamic Island -->
+          <rect x="108" y="32" width="28" height="7" rx="3.5" fill="#000000"/>
+          <!-- Detalhe de Wallpaper -->
+          <path d="M79 165 C105 130, 140 190, 165 145 L165 235 C165 246, 156 255, 145 255 L99 255 C88 255, 79 246, 79 235 Z" fill="${screenAccent}" fill-opacity="0.35"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. NAVEGAÇÃO SPA ENTRE AS 12 TELAS
+    // =========================================================================
+    function navigateTo(viewName, pillKey = null) {
+      appState.currentView = viewName;
+
+      document.querySelectorAll('.spa-view').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.add('active');
+
+      if (viewName === 'catalog') renderCatalogGrid();
+      if (viewName === 'product') renderProductDetailView();
+      if (viewName === 'cart') renderCartView();
+      if (viewName === 'payment') refreshPaymentScreen();
+      if (viewName === 'review') renderReviewScreen();
+
+      highlightActiveNavigation(pillKey || viewName);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function highlightActiveNavigation(activeKey) {
+      document.querySelectorAll('.screen-pill').forEach(btn => {
+        const isCurrent = btn.dataset.screenPill === activeKey;
+        btn.classList.toggle('bg-steelBlue', isCurrent);
+        btn.classList.toggle('text-white', isCurrent);
+        btn.classList.toggle('border-steelBlue', isCurrent);
+        btn.classList.toggle('bg-white', !isCurrent);
+        btn.classList.toggle('text-gray-600', !isCurrent);
+      });
+    }
+
+    // =========================================================================
+    // 5. TELA 1 & TELA 3: HOME VITRINE E CATÁLOGO
+    // =========================================================================
+    function setHomeShowcaseFilter(condition, buttonEl) {
+      appState.homeFilter = condition;
+      document.querySelectorAll('.home-tab').forEach(b => {
+        b.classList.remove('bg-[#1D1D1F]', 'text-white');
+        b.classList.add('bg-white', 'border', 'border-gray-200', 'text-gray-600');
+      });
+      if (buttonEl) {
+        buttonEl.classList.remove('bg-white', 'border', 'border-gray-200', 'text-gray-600');
+        buttonEl.classList.add('bg-[#1D1D1F]', 'text-white');
+      }
+      renderHomeBestSellers();
+    }
+
+    function filterCatalogByCondition(condition) {
+      document.querySelectorAll('input[name="filterModel"]').forEach(cb => (cb.checked = false));
+      document.querySelectorAll('input[name="filterCondition"]').forEach(cb => {
+        cb.checked = condition !== 'all' && cb.value === condition;
+      });
+      navigateTo('catalog');
+    }
+
+    function resetCatalogFilters() {
+      document.getElementById('catalogSearchInput').value = '';
+      document.querySelectorAll('input[name="filterModel"]').forEach(cb => (cb.checked = false));
+      document.querySelectorAll('input[name="filterCondition"]').forEach(cb => (cb.checked = false));
+      document.getElementById('catalogSortSelect').value = 'featured';
+      renderCatalogGrid();
+    }
+
+    function createProductCardHTML(product) {
+      const baseStorage = product.storages[0];
+      const mainColor = product.colors[0];
+      const pixPrice = Math.round(baseStorage.price * 0.9);
+
+      const badgeStyle =
+        product.condition === 'Novo'
+          ? 'bg-blue-50 text-steelBlue'
+          : product.condition === 'SemiNovo'
+          ? 'bg-purple-50 text-purple-700'
+          : 'bg-confirmGreen-light text-confirmGreen';
+
+      return `
+        <article class="bg-white rounded-3xl border border-gray-200/80 p-5 flex flex-col justify-between hover:shadow-md hover:border-steelBlue/50 transition group">
+          <div>
+            <div onclick="openProductDetail('${product.id}')" class="bg-appleGray rounded-2xl p-5 mb-4 flex items-center justify-center relative cursor-pointer">
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeStyle}">
+                ${product.condition}
+              </span>
+              <div class="group-hover:scale-105 transition duration-300">
+                ${buildIphoneSVG(mainColor.hex, mainColor.screenAccent, 95, 145)}
+              </div>
+            </div>
+
+            <h3 onclick="openProductDetail('${product.id}')" class="text-lg font-bold text-[#1D1D1F] cursor-pointer hover:text-steelBlue transition">
+              ${product.name}
+            </h3>
+            <p class="text-xs text-gray-500 mt-0.5">${product.defaultColor} • ${baseStorage.size}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-gray-100">
+            <span class="block text-2xl font-extrabold text-[#1D1D1F]">${formatCurrency(baseStorage.price)}</span>
+            <span class="block text-xs font-semibold text-confirmGreen mb-3">${formatCurrency(pixPrice)} à vista no PIX</span>
+
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="openProductDetail('${product.id}')" class="col-span-4 py-2.5 px-3 rounded-xl bg-steelBlue hover:bg-steelBlue-hover text-white text-xs font-semibold transition">
+                Ver detalhes
+              </button>
+              <button onclick="quickAddToCart('${product.id}')" title="Adicionar ao carrinho" class="col-span-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-[#1D1D1F] font-bold text-sm transition">
+                +
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomeBestSellers() {
+      const container = document.getElementById('homeBestSellersGrid');
+      const filtered = PRODUCTS_DB.filter(
+        p => appState.homeFilter === 'all' || p.condition === appState.homeFilter
+      );
+      container.innerHTML = filtered.map(createProductCardHTML).join('');
+    }
+
+    function renderCatalogGrid() {
+      const container = document.getElementById('catalogProductsGrid');
+      const search = (document.getElementById('catalogSearchInput')?.value || '').toLowerCase().trim();
+      const checkedModels = Array.from(document.querySelectorAll('input[name="filterModel"]:checked')).map(i => i.value);
+      const checkedConditions = Array.from(document.querySelectorAll('input[name="filterCondition"]:checked')).map(i => i.value);
+      const sortBy = document.getElementById('catalogSortSelect')?.value || 'featured';
+
+      let list = PRODUCTS_DB.filter(p => {
+        const matchSearch =
+          !search ||
+          p.name.toLowerCase().includes(search) ||
+          p.defaultColor.toLowerCase().includes(search) ||
+          p.condition.toLowerCase().includes(search);
+        const matchModel = checkedModels.length === 0 || checkedModels.includes(p.model);
+        const matchCond = checkedConditions.length === 0 || checkedConditions.includes(p.condition);
+        return matchSearch && matchModel && matchCond;
+      });
+
+      if (sortBy === 'price-asc') {
+        list = [...list].sort((a, b) => a.storages[0].price - b.storages[0].price);
+      } else if (sortBy === 'price-desc') {
+        list = [...list].sort((a, b) => b.storages[0].price - a.storages[0].price);
+      }
+
+      document.getElementById('catalogCounterText').textContent =
+        `${list.length} ${list.length === 1 ? 'dispositivo encontrado' : 'dispositivos encontrados'}`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-gray-200 p-10 text-center">
+            <h3 class="text-lg font-bold text-[#1D1D1F]">Nenhum iPhone encontrado</h3>
+            <p class="text-sm text-gray-500 mt-1 mb-4">Tente ajustar os filtros laterais ou limpar a busca.</p>
+            <button onclick="resetCatalogFilters()" class="px-5 py-2.5 rounded-xl bg-steelBlue text-white text-xs font-semibold">
+              Limpar filtros
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(createProductCardHTML).join('');
+    }
+
+    // =========================================================================
+    // 6. TELA 2: LOGIN E CADASTRO
+    // =========================================================================
+    function switchAuthMode(mode) {
+      const isRegister = mode === 'register';
+      document.getElementById('btnTabLogin').className = isRegister
+        ? 'py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-800 transition'
+        : 'py-2.5 rounded-xl text-sm font-semibold bg-white text-[#1D1D1F] shadow-sm transition';
+      document.getElementById('btnTabRegister').className = isRegister
+        ? 'py-2.5 rounded-xl text-sm font-semibold bg-white text-[#1D1D1F] shadow-sm transition'
+        : 'py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-gray-800 transition';
+
+      document.getElementById('authNameField').classList.toggle('hidden', !isRegister);
+      document.getElementById('authHeading').textContent = isRegister ? 'Crie sua conta' : 'Bem-vindo de volta';
+      document.getElementById('authSubheading').textContent = isRegister
+        ? 'Cadastre-se para acompanhar pedidos e trocas'
+        : 'Entre na sua conta para continuar';
+      document.getElementById('btnAuthSubmit').textContent = isRegister ? 'Criar conta' : 'Entrar';
+    }
+
+    function handleAuthFormSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('inputAuthEmail').value.trim();
+      const typedName = document.getElementById('inputAuthName').value.trim();
+      const name = typedName || email.split('@')[0];
+
+      appState.user = { name, email };
+      syncUserDisplay();
+      showToast(`Bem-vindo, ${name}!`);
+      navigateTo('home');
+    }
+
+    function handleAppleSignIn() {
+      appState.user = { name: 'Cliente Apple', email: 'cliente@icloud.com' };
+      syncUserDisplay();
+      showToast('Conectado com ID Apple!');
+      navigateTo('home');
+    }
+
+    function logoutSession() {
+      appState.user = null;
+      syncUserDisplay();
+      showToast('Sessão encerrada.');
+    }
+
+    function syncUserDisplay() {
+      const headerLabel = document.getElementById('headerUserLabel');
+      const sessionBanner = document.getElementById('activeSessionBanner');
+      if (appState.user) {
+        headerLabel.textContent = appState.user.name;
+        sessionBanner.classList.remove('hidden');
+        document.getElementById('activeSessionEmail').textContent = appState.user.email;
+      } else {
+        headerLabel.textContent = 'Entrar';
+        sessionBanner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. TELA 4: DETALHES DO PRODUTO
+    // =========================================================================
+    function openProductDetail(productId) {
+      const found = PRODUCTS_DB.find(p => p.id === productId) || PRODUCTS_DB[0];
+      appState.selectedProduct = found;
+      appState.selectedColor = found.defaultColor;
+      appState.selectedStorage = found.defaultStorage;
+      navigateTo('product');
+    }
+
+    function renderProductDetailView() {
+      const prod = appState.selectedProduct;
+      const storageObj = prod.storages.find(s => s.size === appState.selectedStorage) || prod.storages[0];
+      const colorObj = prod.colors.find(c => c.name === appState.selectedColor) || prod.colors[0];
+      const pixPrice = Math.round(storageObj.price * 0.9);
+
+      document.getElementById('pdpPhoneRender').innerHTML = buildIphoneSVG(colorObj.hex, colorObj.screenAccent, 165, 250);
+      document.getElementById('pdpConditionTag').textContent = prod.condition;
+      document.getElementById('pdpTitle').textContent = prod.name;
+      document.getElementById('pdpSubtitle').textContent = `${colorObj.name} - ${storageObj.size}`;
+      document.getElementById('pdpPrice').textContent = formatCurrency(storageObj.price);
+      document.getElementById('pdpPixBadge').textContent = `ou ${formatCurrency(pixPrice)} no PIX (10% OFF)`;
+      document.getElementById('pdpInstallments').textContent =
+        `ou em até 12x de ${formatCurrency(Math.round(storageObj.price / 12))} sem juros no cartão`;
+      document.getElementById('pdpStockStatus').textContent = prod.stock;
+      document.getElementById('pdpSelectedColorName').textContent = colorObj.name;
+
+      // Capacidades
+      document.getElementById('pdpStorageButtons').innerHTML = prod.storages
+        .map(
+          s => `
+          <button type="button" onclick="selectProductStorage('${s.size}')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold border transition ${
+              s.size === appState.selectedStorage
+                ? 'border-steelBlue bg-steelBlue-light text-steelBlue'
+                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+            }">
+            ${s.size}
+          </button>
+        `
+        )
+        .join('');
+
+      // Cores
+      document.getElementById('pdpColorButtons').innerHTML = prod.colors
+        .map(
+          c => `
+          <button type="button" onclick="selectProductColor('${c.name}')" title="${c.name}"
+            style="background-color: ${c.hex};"
+            class="w-8 h-8 rounded-full border-2 border-white transition ${
+              c.name === appState.selectedColor ? 'ring-2 ring-steelBlue scale-110' : 'ring-1 ring-gray-300'
+            }">
+          </button>
+        `
+        )
+        .join('');
+    }
+
+    function selectProductStorage(size) {
+      appState.selectedStorage = size;
+      renderProductDetailView();
+    }
+
+    function selectProductColor(colorName) {
+      appState.selectedColor = colorName;
+      renderProductDetailView();
+    }
+
+    function quickAddToCart(productId) {
+      const prod = PRODUCTS_DB.find(p => p.id === productId);
+      if (!prod) return;
+      const st = prod.storages[0];
+      const col = prod.colors[0];
+      pushItemToCart(prod, col.name, st.size, st.price, col.hex, col.screenAccent);
+      showToast(`${prod.name} adicionado ao carrinho!`);
+    }
+
+    function addSelectedProductToCart(goToCart = true) {
+      const prod = appState.selectedProduct;
+      const st = prod.storages.find(s => s.size === appState.selectedStorage) || prod.storages[0];
+      const col = prod.colors.find(c => c.name === appState.selectedColor) || prod.colors[0];
+      pushItemToCart(prod, col.name, st.size, st.price, col.hex, col.screenAccent);
+      showToast(`${prod.name} (${st.size}) adicionado ao carrinho!`);
+      if (goToCart) navigateTo('cart');
+    }
+
+    function pushItemToCart(prod, color, storage, price, hex, screenAccent) {
+      const existing = appState.cart.find(
+        i => i.productId === prod.id && i.color === color && i.storage === storage
+      );
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        appState.cart.push({
+          productId: prod.id,
+          name: prod.name,
+          color,
+          storage,
+          price,
+          hex,
+          screenAccent,
+          qty: 1
+        });
+      }
+      updateHeaderBadges();
+    }
+
+    function simulateTradeFromProduct() {
+      addSelectedProductToCart(false);
+      startTradeInFlow();
+    }
+
+    // =========================================================================
+    // 8. TELAS 5 & 6: SIMULADOR DE TROCA (2 ETAPAS)
+    // =========================================================================
+    function startTradeInFlow() {
+      goToTradeInStep(1);
+    }
+
+    function goToTradeInStep(stepNumber) {
+      navigateTo('tradein', `tradein-${stepNumber}`);
+      const isStep2 = stepNumber === 2;
+      document.getElementById('tradeStep1Content').classList.toggle('hidden', isStep2);
+      document.getElementById('tradeStep2Content').classList.toggle('hidden', !isStep2);
+      document.getElementById('tradeStepLabel').textContent = isStep2 ? 'Etapa 2 de 2' : 'Etapa 1 de 2';
+      document.getElementById('tradeStepPercent').textContent = isStep2 ? '100%' : '50%';
+      document.getElementById('tradeProgressBar').style.width = isStep2 ? '100%' : '50%';
+      if (isStep2) recalculateTradeIn();
+    }
+
+    function recalculateTradeIn() {
+      const brand = document.getElementById('selectTradeBrand').value;
+      const model = document.getElementById('selectTradeModel').value;
+      const capacity = document.getElementById('selectTradeCapacity').value;
+
+      let credit = TRADE_BASE_TABLE[model] || 1500;
+      if (capacity === '256 GB') credit += 0; // Base já calibrada para 256 GB = R$ 2.500 no iPhone 13 Pro
+      if (capacity === '512 GB') credit += 300;
+      if (capacity === '128 GB') credit -= 150;
+      if (capacity === '64 GB') credit -= 300;
+
+      const screenGood = document.querySelector('input[name="tradeScreen"]:checked')?.value === 'sim';
+      const batteryGood = document.querySelector('input[name="tradeBattery"]:checked')?.value === 'sim';
+      const buttonsGood = document.querySelector('input[name="tradeButtons"]:checked')?.value === 'sim';
+
+      if (!screenGood) credit -= 650;
+      if (!batteryGood) credit -= 300;
+      if (!buttonsGood) credit -= 250;
+
+      credit = Math.max(350, credit);
+
+      document.getElementById('tradeSummaryDevice').textContent = `${brand} ${model} • ${capacity}`;
+      document.getElementById('tradeEstimatedCredit').textContent = formatCurrency(credit);
+
+      const sub = calculateCartSubtotal();
+      const net = Math.max(0, sub - credit);
+      document.getElementById('tradeCartImpactText').textContent =
+        sub > 0 ? `Valor final no carrinho: ${formatCurrency(net)}` : 'Crédito aplicado direto no carrinho';
+
+      return { brand, model, capacity, credit };
+    }
+
+    function confirmTradeInEvaluation() {
+      const result = recalculateTradeIn();
+      appState.tradeIn = { active: true, ...result };
+      showToast(`Troca de ${result.model} (${formatCurrency(result.credit)}) aplicada!`);
+      navigateTo('cart');
+    }
+
+    function disableTradeIn() {
+      appState.tradeIn = { active: false, brand: '', model: '', capacity: '', credit: 0 };
+      renderCartView();
+      showToast('Abatimento de troca removido.');
+    }
+
+    // =========================================================================
+    // 9. TELA 7: CARRINHO DE COMPRAS
+    // =========================================================================
+    function calculateCartSubtotal() {
+      return appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function calculateTotalAfterTrade() {
+      const sub = calculateCartSubtotal();
+      const disc = appState.tradeIn.active ? Math.min(sub, appState.tradeIn.credit) : 0;
+      return Math.max(0, sub - disc);
+    }
+
+    function updateHeaderBadges() {
+      const count = appState.cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('headerCartBadge').textContent = count;
+    }
+
+    function updateCartItemQty(index, delta) {
+      appState.cart[index].qty += delta;
+      if (appState.cart[index].qty <= 0) {
+        appState.cart.splice(index, 1);
+      }
+      updateHeaderBadges();
+      renderCartView();
+    }
+
+    function renderCartView() {
+      const emptyBox = document.getElementById('cartEmptyBox');
+      const filledGrid = document.getElementById('cartFilledGrid');
+
+      if (appState.cart.length === 0) {
+        emptyBox.classList.remove('hidden');
+        filledGrid.classList.add('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      filledGrid.classList.remove('hidden');
+
+      document.getElementById('cartItemsContainer').innerHTML = appState.cart
+        .map(
+          (item, idx) => `
+          <div class="bg-white rounded-2xl border border-gray-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-20 rounded-xl bg-appleGray flex items-center justify-center shrink-0">
+                ${buildIphoneSVG(item.hex, item.screenAccent, 46, 70)}
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-[#1D1D1F]">${item.name}</h3>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mt-0.5">${item.color} • ${item.storage}</p>
+                <strong class="block text-base font-extrabold text-[#1D1D1F] mt-1">${formatCurrency(item.price)}</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 self-end sm:self-center bg-appleGray px-3 py-1.5 rounded-xl border border-gray-200/60">
+              <button onclick="updateCartItemQty(${idx}, -1)" class="w-6 h-6 font-bold text-gray-600 hover:text-black">−</button>
+              <span class="text-sm font-bold min-w-[20px] text-center">${item.qty}</span>
+              <button onclick="updateCartItemQty(${idx}, 1)" class="w-6 h-6 font-bold text-gray-600 hover:text-black">+</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      const tradeBanner = document.getElementById('cartTradeInBanner');
+      if (appState.tradeIn.active) {
+        tradeBanner.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-confirmGreen-light text-confirmGreen">Trade-in Ativo</span>
+              <h4 class="text-sm font-bold text-[#1D1D1F] mt-1.5">${appState.tradeIn.brand} ${appState.tradeIn.model} (${appState.tradeIn.capacity})</h4>
+              <p class="text-xs text-gray-500">Abatimento aprovado: <strong class="text-confirmGreen">${formatCurrency(appState.tradeIn.credit)}</strong></p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="startTradeInFlow()" class="px-3.5 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition">Alterar</button>
+              <button onclick="disableTradeIn()" class="text-xs font-semibold text-red-600 hover:underline">Remover</button>
+            </div>
+          </div>
+        `;
+      } else {
+        tradeBanner.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="text-sm font-bold text-[#1D1D1F]">Tem um iPhone usado para dar na troca?</h4>
+              <p class="text-xs text-gray-500 mt-0.5">Simule agora e ganhe desconto imediato no total final.</p>
+            </div>
+            <button onclick="startTradeInFlow()" class="px-4 py-2.5 rounded-xl bg-steelBlue hover:bg-steelBlue-hover text-white text-xs font-semibold transition shrink-0">
+              Simular Troca
+            </button>
+          </div>
+        `;
+      }
+
+      const sub = calculateCartSubtotal();
+      const disc = appState.tradeIn.active ? Math.min(sub, appState.tradeIn.credit) : 0;
+      const finalVal = Math.max(0, sub - disc);
+
+      document.getElementById('cartSubtotalValue').textContent = formatCurrency(sub);
+      document.getElementById('cartTradeDiscountValue').textContent = `- ${formatCurrency(disc)}`;
+      document.getElementById('cartFinalTotalValue').textContent = formatCurrency(finalVal);
+    }
+
+    // =========================================================================
+    // 10. TELA 8: ENDEREÇO E MODALIDADES DE TROCA
+    // =========================================================================
+    function onCepTyped(raw) {
+      let digits = raw.replace(/\D/g, '').slice(0, 8);
+      if (digits.length > 5) digits = `${digits.slice(0, 5)}-${digits.slice(5)}`;
+      document.getElementById('inputCep').value = digits;
+
+      if (digits.replace('-', '').length === 8) {
+        fetch(`https://viacep.com.br/ws/${digits.replace('-', '')}/json/`)
+          .then(res => res.json())
+          .then(data => {
+            if (!data.erro && data.localidade) {
+              document.getElementById('inputCityState').value = `${data.localidade}, ${data.uf}`;
+              if (data.logradouro) document.getElementById('inputStreet').value = data.logradouro;
+            }
+          })
+          .catch(() => {});
+      }
+    }
+
+    function updateModalitySelection() {
+      const selected = document.querySelector('input[name="tradeModality"]:checked').value;
+      const cardCorreios = document.getElementById('cardModalityCorreios');
+      const cardStore = document.getElementById('cardModalityStore');
+
+      if (selected === 'Enviar pelos Correios') {
+        cardCorreios.className = 'flex items-start gap-3.5 p-4 rounded-2xl border-2 border-steelBlue bg-steelBlue-light/40 cursor-pointer transition';
+        cardStore.className = 'flex items-start gap-3.5 p-4 rounded-2xl border-2 border-gray-200 bg-white cursor-pointer transition';
+      } else {
+        cardStore.className = 'flex items-start gap-3.5 p-4 rounded-2xl border-2 border-steelBlue bg-steelBlue-light/40 cursor-pointer transition';
+        cardCorreios.className = 'flex items-start gap-3.5 p-4 rounded-2xl border-2 border-gray-200 bg-white cursor-pointer transition';
+      }
+    }
+
+    function submitShippingForm(event) {
+      event.preventDefault();
+      appState.shipping = {
+        cep: document.getElementById('inputCep').value,
+        cityState: document.getElementById('inputCityState').value,
+        street: document.getElementById('inputStreet').value,
+        number: document.getElementById('inputNumber').value,
+        modality: document.querySelector('input[name="tradeModality"]:checked').value
+      };
+      navigateTo('payment');
+    }
+
+    // =========================================================================
+    // 11. TELA 9: PAGAMENTO (PIX, CARTÃO E HÍBRIDO)
+    // =========================================================================
+    function refreshPaymentScreen() {
+      const afterTrade = calculateTotalAfterTrade();
+      const pixDiscount = Math.round(afterTrade * 0.1);
+      const pixFinal = Math.max(0, afterTrade - pixDiscount);
+
+      document.getElementById('payPixAmount').textContent = formatCurrency(pixFinal);
+      document.getElementById('payPixDesc').textContent =
+        `À vista com desconto de ${formatCurrency(pixDiscount)} (10% OFF) • Aprovação imediata - Pix instantâneo`;
+
+      document.getElementById('payCardAmount').textContent = formatCurrency(afterTrade);
+      document.getElementById('payCardDesc').textContent =
+        `Em até 12x de ${formatCurrency(Math.round(afterTrade / 12))} sem juros no cartão de crédito`;
+
+      const slider = document.getElementById('hybridRangeSlider');
+      slider.max = Math.max(500, afterTrade - 500);
+      if (Number(slider.value) > Number(slider.max)) {
+        slider.value = Math.round(afterTrade / 2);
+      }
+      recalculateHybrid();
+    }
+
+    function selectPaymentOption(method) {
+      appState.payment.method = method;
+
+      ['PIX', 'Cartão', 'Híbrido'].forEach(type => {
+        const el =
+          type === 'PIX'
+            ? document.getElementById('optionPayPix')
+            : type === 'Cartão'
+            ? document.getElementById('optionPayCard')
+            : document.getElementById('optionPayHybrid');
+
+        if (type === method) {
+          el.className = 'flex items-start gap-3.5 p-4 rounded-2xl border-2 border-steelBlue bg-steelBlue-light/40 cursor-pointer transition';
+        } else {
+          el.className = 'flex items-start gap-3.5 p-4 rounded-2xl border-2 border-gray-200 bg-white cursor-pointer transition';
+        }
+      });
+
+      document.getElementById('hybridPanel').classList.toggle('hidden', method !== 'Híbrido');
+      recalculateHybrid();
+    }
+
+    function recalculateHybrid() {
+      const afterTrade = calculateTotalAfterTrade();
+      const pixGross = Number(document.getElementById('hybridRangeSlider').value);
+      const installments = Number(document.getElementById('hybridInstallmentsSelect').value);
+
+      const pixDiscount = Math.round(pixGross * 0.1);
+      const pixNet = pixGross - pixDiscount;
+      const cardRemaining = Math.max(0, afterTrade - pixGross);
+      const totalCombined = pixNet + cardRemaining;
+
+      appState.payment.hybridPixGross = pixGross;
+      appState.payment.hybridInstallments = installments;
+
+      document.getElementById('hybridSliderLabel').textContent = formatCurrency(pixGross);
+      document.getElementById('hybridPixNetText').textContent = `${formatCurrency(pixNet)} (c/ 10% OFF)`;
+      document.getElementById('hybridCardNetText').textContent =
+        `${installments}x de ${formatCurrency(Math.round(cardRemaining / installments))}`;
+      document.getElementById('payHybridAmount').textContent = formatCurrency(totalCombined);
+    }
+
+    // =========================================================================
+    // 12. TELAS 10, 11 E 12: REVISÃO, CONFIRMAÇÃO E ACOMPANHAMENTO
+    // =========================================================================
+    function renderReviewScreen() {
+      const sub = calculateCartSubtotal();
+      const tradeDisc = appState.tradeIn.active ? Math.min(sub, appState.tradeIn.credit) : 0;
+      const afterTrade = Math.max(0, sub - tradeDisc);
+
+      let pixDisc = 0;
+      let finalTotal = afterTrade;
+      let payLabel = 'Cartão de Crédito (até 12x sem juros)';
+
+      if (appState.payment.method === 'PIX') {
+        pixDisc = Math.round(afterTrade * 0.1);
+        finalTotal = afterTrade - pixDisc;
+        payLabel = 'PIX à vista (10% OFF)';
+      } else if (appState.payment.method === 'Híbrido') {
+        pixDisc = Math.round(appState.payment.hybridPixGross * 0.1);
+        finalTotal = afterTrade - pixDisc;
+        payLabel = `Híbrido (PIX + ${appState.payment.hybridInstallments}x no Cartão)`;
+      }
+
+      document.getElementById('reviewProductsList').innerHTML = appState.cart
+        .map(
+          item => `
+          <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-14 rounded-xl bg-appleGray flex items-center justify-center shrink-0">
+                ${buildIphoneSVG(item.hex, item.screenAccent, 36, 52)}
+              </div>
+              <div>
+                <strong class="text-sm font-bold text-[#1D1D1F] block">${item.name} ${item.storage}</strong>
+                <span class="text-xs text-gray-500">Cor - ${item.color} (Qtd: ${item.qty})</span>
+              </div>
+            </div>
+            <strong class="text-sm font-bold text-[#1D1D1F]">${formatCurrency(item.price * item.qty)}</strong>
+          </div>
+        `
+        )
+        .join('');
+
+      document.getElementById('reviewDeliveryAddress').textContent =
+        `${appState.shipping.street}, ${appState.shipping.number} — ${appState.shipping.cityState} (CEP ${appState.shipping.cep}) • ${appState.shipping.modality}`;
+
+      const tradeBox = document.getElementById('reviewTradeBox');
+      if (appState.tradeIn.active) {
+        tradeBox.classList.remove('hidden');
+        document.getElementById('reviewTradeDesc').textContent =
+          `${appState.tradeIn.model} ${appState.tradeIn.capacity} — Valor de troca - ${formatCurrency(tradeDisc)}`;
+      } else {
+        tradeBox.classList.add('hidden');
+      }
+
+      document.getElementById('reviewSubtotalText').textContent = formatCurrency(sub);
+      document.getElementById('reviewPixDiscountText').textContent = `- ${formatCurrency(pixDisc)}`;
+      document.getElementById('reviewTradeDiscountText').textContent = `- ${formatCurrency(tradeDisc)}`;
+      document.getElementById('reviewPaymentMethodText').textContent = payLabel;
+      document.getElementById('reviewGrandTotalText').textContent = formatCurrency(finalTotal);
+    }
+
+    function confirmCompleteOrder() {
+      appState.orderNumber = '1234';
+      appState.trackingStep = 1;
+
+      document.getElementById('confirmedOrderTitle').textContent = `Pedido #${appState.orderNumber} confirmado`;
+      document.getElementById('trackingHeaderSubtitle').textContent =
+        `Pedido #${appState.orderNumber} • ${appState.shipping.cityState}`;
+      document.getElementById('modalOrderNum').textContent = appState.orderNumber;
+      document.getElementById('modalShippingAddr').textContent =
+        `${appState.shipping.street}, ${appState.shipping.number} — ${appState.shipping.cityState}`;
+      document.getElementById('modalShippingModality').textContent = appState.shipping.modality;
+
+      updateTrackingTimeline();
+      navigateTo('confirmation');
+    }
+
+    function cycleTrackingStatus() {
+      appState.trackingStep = (appState.trackingStep + 1) % 3;
+      updateTrackingTimeline();
+      showToast('Status de rastreamento atualizado!');
+    }
+
+    function updateTrackingTimeline() {
+      const steps = document.querySelectorAll('#trackingTimelineContainer .timeline-step');
+      steps.forEach((stepEl, idx) => {
+        const dot = stepEl.querySelector('.step-dot');
+        const meta = stepEl.querySelector('span.block');
+        if (idx <= appState.trackingStep) {
+          dot.classList.remove('bg-gray-300');
+          dot.classList.add('bg-steelBlue');
+          meta.classList.remove('text-gray-400');
+          meta.classList.add('text-steelBlue');
+        } else {
+          dot.classList.remove('bg-steelBlue');
+          dot.classList.add('bg-gray-300');
+          meta.classList.remove('text-steelBlue');
+          meta.classList.add('text-gray-400');
+        }
+      });
+    }
+
+    // Controles dos Modais
+    function openTutorialModal() {
+      document.getElementById('modalTutorial').classList.remove('hidden');
+    }
+    function closeTutorialModal() {
+      document.getElementById('modalTutorial').classList.add('hidden');
+    }
+    function openShippingDetailsModal() {
+      document.getElementById('modalShippingDetails').classList.remove('hidden');
+    }
+    function closeShippingDetailsModal() {
+      document.getElementById('modalShippingDetails').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
